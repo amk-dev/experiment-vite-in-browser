@@ -4,9 +4,7 @@ import { chromium } from 'playwright-chromium'
 
 /** Starts the demo server and a browser, `page` has `createBrowserServer` as a global. */
 export async function launch() {
-  const bin = fileURLToPath(
-    new URL('../bin/vite-in-browser.js', import.meta.url),
-  )
+  const bin = fileURLToPath(new URL('../bin/vite-browser.js', import.meta.url))
   const child = spawn(process.execPath, [bin, 'demo', '--port', '0'], {
     stdio: ['ignore', 'pipe', 'inherit'],
   })

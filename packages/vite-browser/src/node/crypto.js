@@ -61,7 +61,7 @@ export function timingSafeEqual(a, b) {
 }
 export class X509Certificate {
   constructor() {
-    throw new Error('X509Certificate is not supported in vite-in-browser')
+    throw new Error('X509Certificate is not supported in vite-browser')
   }
 }
 export default {

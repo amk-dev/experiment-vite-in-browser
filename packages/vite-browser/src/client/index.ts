@@ -13,8 +13,8 @@ export interface BrowserServerOptions {
   /** The project. Paths are relative to its root, e.g. `src/main.ts`. */
   files: Files
   /**
-   * URL of the directory with the files that `npx vite-in-browser copy` creates.
-   * @default '/vite-in-browser/', or the directory of this module if it is not bundled
+   * URL of the directory with the files that `npx @antidrawhq/vite-browser copy` creates.
+   * @default '/vite-browser/', or the directory of this module if it is not bundled
    */
   assetsUrl?: string | URL
   /**
@@ -79,14 +79,14 @@ class WorkerConnection {
   constructor(assetsUrl: URL, onEvent: Listener) {
     this.worker = new Worker(new URL('worker.js', assetsUrl), {
       type: 'module',
-      name: 'vite-in-browser',
+      name: 'vite-browser',
     })
     this.worker.addEventListener('error', (event) => {
       // errors after boot come from user code and do not stop the worker
       if (!this.booted)
         this.fail(
           new Error(
-            `The vite-in-browser worker failed to start: ${event.message || 'could not load worker.js'}`,
+            `The vite-browser worker failed to start: ${event.message || 'could not load worker.js'}`,
           ),
         )
     })
@@ -141,7 +141,7 @@ async function checkAssets(assetsUrl: URL): Promise<void> {
   )
     return
   throw new Error(
-    `The vite-in-browser files were not found at ${assetsUrl}. Copy them with "npx vite-in-browser copy public/vite-in-browser", ` +
+    `The vite-browser files were not found at ${assetsUrl}. Copy them with "npx @antidrawhq/vite-browser copy public/vite-browser", ` +
       'or set `assetsUrl` to where they are',
   )
 }
@@ -169,19 +169,19 @@ export async function createBrowserServer(
 ): Promise<BrowserServer> {
   if (!globalThis.isSecureContext || !navigator.serviceWorker) {
     throw new Error(
-      'vite-in-browser needs service workers: use HTTPS or localhost, and no private window in Firefox',
+      'vite-browser needs service workers: use HTTPS or localhost, and no private window in Firefox',
     )
   }
   if (!globalThis.crossOriginIsolated) {
     throw new Error(
-      'vite-in-browser needs a cross-origin isolated page. Serve it with the headers ' +
+      'vite-browser needs a cross-origin isolated page. Serve it with the headers ' +
         '"Cross-Origin-Opener-Policy: same-origin" and "Cross-Origin-Embedder-Policy: require-corp"',
     )
   }
   const { files, onLog, onInstallProgress } = options
   // bundlers rename this file, and do not copy the ones next to it
   const ownDir = /^(.*\/)index\.js$/.exec(import.meta.url)?.[1]
-  let assets = String(options.assetsUrl ?? ownDir ?? '/vite-in-browser/')
+  let assets = String(options.assetsUrl ?? ownDir ?? '/vite-browser/')
   if (!assets.endsWith('/')) assets += '/'
   const assetsUrl = new URL(assets, location.href)
   if (assetsUrl.origin !== location.origin)

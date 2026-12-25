@@ -17,7 +17,7 @@ class WebSocket extends EventTarget {
     this.protocol = protocol
     this.id = Math.random().toString(36).slice(2)
     const base = new URL('..', import.meta.url).pathname
-    this.channel = new BroadcastChannel(`vite-in-browser:hmr:${base}`)
+    this.channel = new BroadcastChannel(`vite-browser:hmr:${base}`)
     this.channel.onmessage = ({ data }) => {
       if (data.from !== 'server' || data.client !== this.id) return
       if (data.type === 'opened' && !this.readyState) {

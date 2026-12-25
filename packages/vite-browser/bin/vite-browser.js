@@ -21,7 +21,7 @@ const types = {
 
 if (command === 'copy') {
   if (!target) {
-    console.error('Usage: vite-in-browser copy <directory>')
+    console.error('Usage: vite-browser copy <directory>')
     process.exit(1)
   }
   // oxlint-disable-next-line n/no-unsupported-features/node-builtins -- works in all supported versions
@@ -29,7 +29,7 @@ if (command === 'copy') {
     recursive: true,
     filter: (file) => file !== path.join(dist, 'demo'),
   })
-  console.log(`Copied the vite-in-browser files to ${target}`)
+  console.log(`Copied the vite-browser files to ${target}`)
 } else if (command === 'demo') {
   const server = http.createServer((req, res) => {
     const { pathname } = new URL(req.url, 'http://localhost')
@@ -70,9 +70,7 @@ if (command === 'copy') {
     process.exit(1)
   })
   server.listen(Number(values.port), 'localhost', () => {
-    console.log(
-      `vite-in-browser demo: http://localhost:${server.address().port}/`,
-    )
+    console.log(`vite-browser demo: http://localhost:${server.address().port}/`)
   })
 } else {
   console.error(

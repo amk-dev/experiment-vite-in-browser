@@ -41,9 +41,9 @@ interface Lockfile {
   packages: Record<string, any>
 }
 
-const CACHE = 'vite-in-browser:npm:v1'
+const CACHE = 'vite-browser:npm:v1'
 /** Tells which tarball a directory was created from. */
-export const MARKER = '.vite-in-browser-installed'
+export const MARKER = '.vite-browser-installed'
 
 /** Types, docs and source maps of dependencies are never needed to run or build an app. */
 export const defaultFilterFile = (path: string): boolean =>

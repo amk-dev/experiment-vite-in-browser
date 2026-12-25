@@ -117,7 +117,7 @@ function browserPlugin(): Plugin {
       ]),
   )
   return {
-    name: 'vite-in-browser:node',
+    name: 'vite-browser:node',
     resolveId: {
       order: 'pre',
       handler(id, importer) {
@@ -166,7 +166,7 @@ function browserPlugin(): Plugin {
             .join('\n')
         }
         return [
-          `const fail = () => { throw new Error(${JSON.stringify(`"${name}" is not available in vite-in-browser`)}) }`,
+          `const fail = () => { throw new Error(${JSON.stringify(`"${name}" is not available in vite-browser`)}) }`,
           // connect middlewares are created even if they are never called
           name === 'launch-editor-middleware'
             ? 'export default () => fail'
@@ -319,7 +319,7 @@ const createSlowOnMessage = (fs) => {`,
 
 function patchPlugin(): Plugin {
   return {
-    name: 'vite-in-browser:patch',
+    name: 'vite-browser:patch',
     transform: {
       order: 'pre',
       handler(code, id) {
@@ -384,7 +384,7 @@ function patchPlugin(): Plugin {
 /** Files that are used as they are. */
 function assetsPlugin(): Plugin {
   return {
-    name: 'vite-in-browser:assets',
+    name: 'vite-browser:assets',
     generateBundle() {
       const emit = (fileName: string, file: string) =>
         this.emitFile({
@@ -466,7 +466,7 @@ function demoPlugin(): Plugin {
     return files
   }
   return {
-    name: 'vite-in-browser:demo',
+    name: 'vite-browser:demo',
     generateBundle() {
       const templates = Object.fromEntries(
         names.map((name) => [
@@ -527,7 +527,7 @@ function licensePlugin(): Plugin {
     }
   }
   return {
-    name: 'vite-in-browser:license',
+    name: 'vite-browser:license',
     generateBundle(_, bundle) {
       for (const output of Object.values(bundle)) {
         if (output.type === 'chunk')
@@ -608,11 +608,11 @@ const serviceWorker = defineConfig({
 const demo = defineConfig({
   ...shared,
   input: { main: path.join(dirname, 'demo/main.ts') },
-  external: ['vite-in-browser'],
+  external: ['@antidrawhq/vite-browser'],
   output: {
     dir: 'dist/demo',
     entryFileNames: '[name].js',
-    paths: { 'vite-in-browser': '../index.js' },
+    paths: { '@antidrawhq/vite-browser': '../index.js' },
   },
   plugins: [demoPlugin()],
 })

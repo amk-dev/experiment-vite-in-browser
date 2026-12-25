@@ -40,7 +40,7 @@ const hrtime = (previous) => {
 hrtime.bigint = () => BigInt(Math.floor((performance.now() - start) * 1e6))
 
 export const process = Object.assign(new EventEmitter(), {
-  title: 'vite-in-browser',
+  title: 'vite-browser',
   env: {},
   argv: ['node', 'vite'],
   execArgv: [],

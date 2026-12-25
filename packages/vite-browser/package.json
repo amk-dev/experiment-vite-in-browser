@@ -1,12 +1,12 @@
 {
-  "name": "vite-in-browser",
+  "name": "@antidrawhq/vite-browser",
   "version": "8.4.6-browser.0",
   "description": "Vite, running entirely inside a browser tab",
   "license": "MIT",
   "private": true,
   "type": "module",
   "bin": {
-    "vite-in-browser": "bin/vite-in-browser.js"
+    "vite-browser": "bin/vite-browser.js"
   },
   "files": [
     "bin",
@@ -23,7 +23,7 @@
   },
   "scripts": {
     "build": "premove dist && rolldown --config rolldown.config.ts",
-    "demo": "node bin/vite-in-browser.js demo",
+    "demo": "node bin/vite-browser.js demo",
     "typecheck": "tsc",
     "test": "node test/run.js"
   },

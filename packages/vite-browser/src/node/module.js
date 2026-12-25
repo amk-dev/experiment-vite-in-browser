@@ -78,7 +78,7 @@ function load(file) {
     else if (isESM(file, code)) {
       throw Object.assign(
         new Error(
-          `require() of ES Module ${file} is not supported in vite-in-browser`,
+          `require() of ES Module ${file} is not supported in vite-browser`,
         ),
         {
           code: 'ERR_REQUIRE_ESM',

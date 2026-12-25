@@ -339,7 +339,7 @@ document`,
       tailwindcss: '^3.0.0',
       eslint: '^9.0.0',
     })
-    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vite-in-browser-'))
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vite-browser-'))
     await fs.writeFile(path.join(dir, 'package.json'), manifest)
     const npm = promisify(execFile)(
       'npm',

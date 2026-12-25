@@ -24,7 +24,7 @@ export async function loadWasiBinding(dir, bundle) {
   const options = { browser: true, define: { process: 'undefined' } }
   const urls = []
   const plugin = {
-    name: 'vite-in-browser:wasi-urls',
+    name: 'vite-browser:wasi-urls',
     transform: {
       order: 'pre',
       async handler(code, id) {

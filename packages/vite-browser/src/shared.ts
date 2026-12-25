@@ -1,9 +1,7 @@
 /** Name of the channel between the service worker and a dev server. */
-export const httpChannel = (base: string): string =>
-  `vite-in-browser:http:${base}`
+export const httpChannel = (base: string): string => `vite-browser:http:${base}`
 /** Name of the channel that replaces Vite's HMR web socket. */
-export const hmrChannel = (base: string): string =>
-  `vite-in-browser:hmr:${base}`
+export const hmrChannel = (base: string): string => `vite-browser:hmr:${base}`
 
 export type FileContent = string | Uint8Array
 

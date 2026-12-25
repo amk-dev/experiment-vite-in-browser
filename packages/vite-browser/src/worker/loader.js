@@ -38,7 +38,7 @@ async function linkToHost(id) {
 }
 
 const hostPlugin = (entry) => ({
-  name: 'vite-in-browser:host',
+  name: 'vite-browser:host',
   resolveId: {
     order: 'pre',
     async handler(id, importer, { kind }) {
@@ -159,7 +159,7 @@ function replaceDynamicImports(code, id, s, parse) {
 
 /** Gives every module the `import.meta.url`, `__dirname`, ... of its original file. */
 const locationPlugin = {
-  name: 'vite-in-browser:location',
+  name: 'vite-browser:location',
   transform: {
     filter: {
       id: /\.[cm]?[jt]sx?$/,

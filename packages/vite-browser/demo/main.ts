@@ -2,7 +2,7 @@ import {
   type BrowserServer,
   type Files,
   createBrowserServer,
-} from 'vite-in-browser'
+} from '@antidrawhq/vite-browser'
 
 type Template = Record<string, string | { base64: string }>
 

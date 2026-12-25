@@ -1,4 +1,4 @@
-# vite-in-browser
+# @antidrawhq/vite-browser
 
 Vite 8, running entirely inside a browser tab: dev server, hot updates, plugins, npm installs and production builds. There is no server behind it. This is a build of the real Vite source, with the parts that need Node.js replaced by browser features.
 
@@ -7,25 +7,25 @@ Vite 8, running entirely inside a browser tab: dev server, hot updates, plugins,
 It is not published to npm, so install the tarball in a project first:
 
 ```bash
-npm install ./vite-in-browser-8.4.6-browser.0.tgz
+npm install ./antidrawhq-vite-browser-8.4.6-browser.0.tgz
 ```
 
 ```bash
-npx --no vite-in-browser demo
+npx @antidrawhq/vite-browser demo
 ```
 
-Then open http://localhost:5180. `--no` keeps `npx` from downloading a package with that name if this one is not installed. The command only serves static files. Everything you see happens in the tab.
+Then open http://localhost:5180. Always use the full name: the package called just `vite-browser` on npm is an unrelated one. The command only serves static files. Everything you see happens in the tab.
 
 ## Use it in your own page
 
 Copy the runtime files to a directory that your site serves as they are:
 
 ```bash
-npx --no vite-in-browser copy public/vite-in-browser
+npx @antidrawhq/vite-browser copy public/vite-browser
 ```
 
 ```js
-import { createBrowserServer } from 'vite-in-browser'
+import { createBrowserServer } from '@antidrawhq/vite-browser'
 
 const server = await createBrowserServer({
   files: {
@@ -68,15 +68,15 @@ If your page is itself served by Vite, set `server.headers` and `preview.headers
 
 `createBrowserServer(options)`
 
-| Option                       | Default             |                                                                                                            |
-| ---------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `files`                      |                     | The project: contents by path, strings or `Uint8Array`                                                     |
-| `assetsUrl`                  | `/vite-in-browser/` | Where the copied files are                                                                                 |
-| `install`                    | `true`              | Install the dependencies in `package.json` first                                                           |
-| `registry`                   | npm                 | Another npm registry. It has to allow cross-origin requests                                                |
-| `config`                     |                     | Vite config that wins over the project's own. No functions, so no plugins: put those into `vite.config.js` |
-| `mode`, `env`                |                     | Vite's mode, and environment variables for the config                                                      |
-| `onLog`, `onInstallProgress` |                     | Callbacks                                                                                                  |
+| Option                       | Default          |                                                                                                            |
+| ---------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------- |
+| `files`                      |                  | The project: contents by path, strings or `Uint8Array`                                                     |
+| `assetsUrl`                  | `/vite-browser/` | Where the copied files are                                                                                 |
+| `install`                    | `true`           | Install the dependencies in `package.json` first                                                           |
+| `registry`                   | npm              | Another npm registry. It has to allow cross-origin requests                                                |
+| `config`                     |                  | Vite config that wins over the project's own. No functions, so no plugins: put those into `vite.config.js` |
+| `mode`, `env`                |                  | Vite's mode, and environment variables for the config                                                      |
+| `onLog`, `onInstallProgress` |                  | Callbacks                                                                                                  |
 
 The result has `url`, `fs` (`readFile`, `writeFile`, `rm`, `rename`, `exists`, `readdir`), `install()`, `build()`, `restart()` and `close()`. The types describe them.
 
@@ -104,7 +104,7 @@ The runtime is up to 11 MB if your server compresses it (40 MB if not), plus the
 
 ## Security
 
-The previewed app runs on the same origin as your page. It can reach your page's storage and cookies. If you run code of other people, host the page with vite-in-browser on a separate domain.
+The previewed app runs on the same origin as your page. It can reach your page's storage and cookies. If you run code of other people, host the page with vite-browser on a separate domain.
 
 ## How it is made
 
@@ -124,7 +124,7 @@ The previewed app runs on the same origin as your page. It can reach your page's
 To build it from the repository:
 
 ```bash
-pnpm install && pnpm --filter vite build-bundle && pnpm --filter vite-in-browser build
+pnpm install && pnpm --filter vite build-bundle && pnpm --filter @antidrawhq/vite-browser build
 ```
 
-The tests install real packages from npm: `pnpm --filter vite-in-browser test`.
+The tests install real packages from npm: `pnpm --filter @antidrawhq/vite-browser test`.
