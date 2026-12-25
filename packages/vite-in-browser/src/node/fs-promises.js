@@ -1,0 +1,30 @@
+import { promises } from './fs.js'
+
+export default promises
+export const {
+  readFile,
+  writeFile,
+  appendFile,
+  readdir,
+  stat,
+  lstat,
+  realpath,
+  mkdir,
+  mkdtemp,
+  rm,
+  rmdir,
+  rename,
+  unlink,
+  copyFile,
+  cp,
+  access,
+  open,
+  opendir,
+  readlink,
+  symlink,
+  link,
+  chmod,
+  utimes,
+  truncate,
+  constants,
+} = promises

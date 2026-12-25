@@ -1,0 +1,52 @@
+{
+  "name": "vite-in-browser",
+  "version": "8.4.6-browser.0",
+  "description": "Vite, running entirely inside a browser tab",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "vite-in-browser": "bin/vite-in-browser.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "premove dist && rolldown --config rolldown.config.ts",
+    "demo": "node bin/vite-in-browser.js demo",
+    "typecheck": "tsc",
+    "test": "node test/run.js"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "devDependencies": {
+    "@noble/hashes": "^2.0.1",
+    "@rolldown/browser": "~1.6.0",
+    "@tailwindcss/oxide-wasm32-wasi": "^4.3.5",
+    "buffer": "^6.0.3",
+    "events": "^3.3.0",
+    "lightningcss-wasm": "^1.33.0",
+    "magic-string": "^1.5.1",
+    "path-browserify": "^1.0.1",
+    "picomatch": "^4.0.7",
+    "premove": "^4.0.0",
+    "readable-stream": "^4.7.0",
+    "rolldown": "~1.6.0",
+    "rolldown-plugin-dts": "^0.31.3",
+    "semver": "^7.7.3",
+    "string_decoder": "^1.3.0",
+    "unenv": "2.0.0-rc.25",
+    "vite": "workspace:*"
+  }
+}
