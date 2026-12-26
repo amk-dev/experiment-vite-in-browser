@@ -8,11 +8,13 @@
     <style>
       :root {
         color-scheme: light dark;
-        --line: light-dark(#d8dbe0, #34373e);
-        --bg: light-dark(#f6f7f9, #17191d);
-        --panel: light-dark(#fff, #1e2025);
-        --muted: light-dark(#5c626d, #9aa1ad);
-        --accent: #6d4aff;
+        /* replaced with the colors of the selected theme */
+        --bg: light-dark(#fff, #0a0a0a);
+        --fg: light-dark(#0a0a0a, #fafafa);
+        --panel: color-mix(in srgb, var(--fg) 5%, var(--bg));
+        --line: color-mix(in srgb, var(--fg) 14%, var(--bg));
+        --muted: color-mix(in srgb, var(--fg) 85%, var(--bg));
+        --accent: #009fff;
       }
       * {
         box-sizing: border-box;
@@ -26,6 +28,7 @@
           14px/1.5 system-ui,
           sans-serif;
         background: var(--bg);
+        color: var(--fg);
       }
       header {
         display: flex;
@@ -54,6 +57,21 @@
         background: var(--panel);
         color: inherit;
       }
+      #theme-popover {
+        inset: auto;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
+      }
+      #theme {
+        display: block;
+        width: 270px;
+        max-height: 70dvh;
+        padding: 4px;
+      }
       button:not(:disabled) {
         cursor: pointer;
       }
@@ -67,7 +85,7 @@
       }
       main {
         display: grid;
-        grid-template-columns: 190px minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: 220px minmax(0, 1fr) minmax(0, 1fr);
         min-height: 0;
       }
       main > * {
@@ -76,37 +94,37 @@
         border-right: 1px solid var(--line);
       }
       nav {
-        overflow: auto;
-        padding: 6px;
-        background: var(--panel);
-      }
-      nav button {
-        display: block;
-        width: 100%;
-        text-align: left;
-        border: 0;
-        background: none;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      nav button[aria-current='true'] {
-        background: color-mix(in srgb, var(--accent) 16%, transparent);
+        background: var(--panel);
       }
       .editor {
         display: grid;
-        grid-template-rows: 1fr 160px;
+        grid-template-rows: auto minmax(0, 1fr) 160px;
       }
-      textarea {
-        resize: none;
-        border: 0;
-        padding: 12px;
-        font:
-          13px/1.55 ui-monospace,
-          monospace;
+      .views {
+        display: flex;
+        gap: 4px;
+        padding: 4px 8px;
+        border-bottom: 1px solid var(--line);
         background: var(--panel);
+      }
+      .views button {
+        border-color: transparent;
+        background: none;
+        color: var(--muted);
+      }
+      .views button[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--accent) 16%, transparent);
         color: inherit;
-        tab-size: 2;
+      }
+      #code {
+        overflow: auto;
+        background: var(--bg);
+      }
+      #code p {
+        margin: 0;
+        padding: 12px;
+        color: var(--muted);
       }
       #log {
         margin: 0;
@@ -141,7 +159,7 @@
           border-bottom: 1px solid var(--line);
         }
         .editor {
-          grid-template-rows: 1fr 70px;
+          grid-template-rows: auto minmax(0, 1fr) 70px;
         }
       }
     </style>
@@ -165,16 +183,25 @@
         <button disabled>Install</button>
       </form>
       <button id="build" disabled>Build</button>
+      <button id="theme-button" popovertarget="theme-popover">
+        Theme: <span>System</span>
+      </button>
+      <!-- a list, because a dropdown reports nothing until it is closed -->
+      <div id="theme-popover" popover>
+        <select id="theme" size="16" aria-label="Theme" autofocus>
+          <option value="" selected>System</option>
+        </select>
+      </div>
       <span id="status" role="status"></span>
     </header>
     <main>
       <nav id="files" aria-label="Files"></nav>
       <div class="editor">
-        <textarea
-          id="code"
-          spellcheck="false"
-          aria-label="File content"
-        ></textarea>
+        <div class="views">
+          <button id="view-code" aria-pressed="true">Code</button>
+          <button id="view-changes" aria-pressed="false">Changes</button>
+        </div>
+        <div id="code" role="region" aria-label="File content"></div>
         <pre id="log" aria-label="Log"></pre>
       </div>
       <iframe id="preview" title="Preview"></iframe>

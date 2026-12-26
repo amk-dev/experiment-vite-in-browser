@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antidraw Experiments</title>
+    <link rel="icon" href="data:," />
+    <style>
+      @font-face {
+        font-family: 'Geist Sans';
+        src: url('@/renderer/assets/Geist-Variable.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      body {
+        margin: 0;
+        background: #2c2c2c;
+      }
+      /* The steps of a fork in Antidraw (ForkCard in PublishedViewer.tsx), in
+         plain CSS: they have to show before any of the interface is loaded. */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        background: #2c2c2c;
+        color: #e0e0e0;
+        font:
+          13.5px/20px 'Geist Sans',
+          system-ui,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        transition:
+          opacity 0.2s,
+          display 0.2s allow-discrete;
+      }
+      #loader[hidden] {
+        display: none;
+        opacity: 0;
+      }
+      #loader > div {
+        width: min(300px, 100%);
+      }
+      #loader h1 {
+        margin: 0 0 16px;
+        font-size: 15px;
+        font-weight: 400;
+        line-height: 22px;
+      }
+      #loader ol {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #loader li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #loader li[data-state='next'],
+      #loader [data-detail] {
+        color: #a3a3a3;
+      }
+      #loader [data-detail] {
+        margin-left: auto;
+        font-variant-numeric: tabular-nums;
+      }
+      #loader i {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px #a3a3a3;
+      }
+      #loader svg {
+        display: none;
+        fill: none;
+        stroke: #1c1c1c;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #loader li[data-state='now'] i::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #e0e0e0;
+        animation: loader 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+      #loader li[data-state='done'] i {
+        background: #86d8a6;
+        box-shadow: none;
+      }
+      #loader li[data-state='done'] [data-check] {
+        display: block;
+      }
+      #loader[data-failed] li[data-state='now'] i {
+        background: #d9605c;
+        box-shadow: none;
+      }
+      #loader[data-failed] li[data-state='now'] i::before {
+        content: none;
+      }
+      #loader[data-failed] li[data-state='now'] [data-cross] {
+        display: block;
+      }
+      #loader [role='status'] {
+        position: absolute;
+        clip-path: inset(50%);
+      }
+      #loader [data-error] {
+        display: none;
+      }
+      #loader[data-failed] [data-error] {
+        display: block;
+      }
+      #loader [role='alert'] {
+        margin: 16px 0 0;
+        color: #e08a86;
+        font-size: 12.5px;
+        line-height: 18px;
+        overflow-wrap: anywhere;
+      }
+      #loader [data-buttons] {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      #loader button {
+        height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: #b2b2b2;
+        font: inherit;
+        font-size: 12.5px;
+      }
+      #loader button:hover {
+        background: #313131;
+        color: #ebebeb;
+      }
+      #loader button[data-retry] {
+        background: #373737;
+        color: #ebebeb;
+      }
+      #loader button[data-retry]:hover {
+        background: #424242;
+      }
+      @keyframes loader {
+        50% {
+          opacity: 0.5;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader i::before {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="loader">
+      <div>
+        <h1>Opening Experiments</h1>
+        <span role="status"></span>
+        <ol>
+          <li data-step="vite" data-state="now">
+            <i aria-hidden="true">
+              <svg data-check width="11" height="11" viewBox="0 0 24 24">
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+              <svg data-cross width="10" height="10" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </i>
+            <span data-label>Loading Vite</span><span data-detail></span>
+          </li>
+          <li data-step="packages" data-state="next">
+            <i aria-hidden="true">
+              <svg data-check width="11" height="11" viewBox="0 0 24 24">
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+              <svg data-cross width="10" height="10" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </i>
+            <span data-label>Installing packages</span><span data-detail></span>
+          </li>
+          <li data-step="canvas" data-state="next">
+            <i aria-hidden="true">
+              <svg data-check width="11" height="11" viewBox="0 0 24 24">
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+              <svg data-cross width="10" height="10" viewBox="0 0 24 24">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </i>
+            <span data-label>Starting the canvas</span><span data-detail></span>
+          </li>
+        </ol>
+        <div data-error>
+          <p role="alert"></p>
+          <div data-buttons>
+            <button data-start-over hidden>Start over</button>
+            <button data-retry>Try again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./main.jsx"></script>
+  </body>
+</html>

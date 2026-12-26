@@ -270,6 +270,15 @@ const methods = {
     fs.renameSync(absolute(from), absolute(to))
   },
   exists: (path) => fs.existsSync(absolute(path)),
+  stat(path) {
+    const stat = fs.statSync(absolute(path))
+    return {
+      isDirectory: stat.isDirectory(),
+      size: Number(stat.size),
+      mtimeMs: Number(stat.mtimeMs),
+    }
+  },
+  mkdir: (path) => void fs.mkdirSync(absolute(path), { recursive: true }),
   readdir: (path) =>
     fs.readdirSync(absolute(path), { withFileTypes: true }).map((entry) => ({
       name: String(entry.name),

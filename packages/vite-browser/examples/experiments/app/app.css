@@ -1,0 +1,19 @@
+.iframe-node-container:has(iframe:not([data-rendered]))::after,
+.iframe-node-container:not(:has(iframe))::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #353535;
+  pointer-events: none;
+  animation: placeholder 1.4s ease-in-out infinite alternate;
+}
+@keyframes placeholder {
+  to {
+    background: #404040;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .iframe-node-container::after {
+    animation: none !important;
+  }
+}

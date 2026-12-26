@@ -239,6 +239,47 @@ export const cases = {
     errors.length = 0
   },
 
+  async 'file information and directories'({ page, start }) {
+    await start({
+      'package.json': pkg(),
+      'index.html': '<!doctype html>',
+      'a.txt': 'four',
+    })
+    const result = await page.evaluate(async () => {
+      const { fs } = server
+      await fs.mkdir('one/two')
+      const file = await fs.stat('a.txt')
+      return {
+        size: file.size,
+        isRecent: Date.now() - file.mtimeMs < 60000,
+        directories: [file, await fs.stat('one/two')].map((s) => s.isDirectory),
+        missing: await fs.stat('nope').catch((error) => error.code),
+      }
+    })
+    assert.deepEqual(result, {
+      size: 4,
+      isRecent: true,
+      directories: [false, true],
+      missing: 'ENOENT',
+    })
+  },
+
+  async 'redirects out of the preview'({ start, frame }) {
+    await start({
+      'package.json': pkg(),
+      'vite.config.js': `export default { plugins: [{ name: 'redirect', configureServer: ({ middlewares }) => {
+        middlewares.use('/outside', (req, res) => res.writeHead(302, { location: 'http://' + req.headers.host + '/demo/templates.json' }).end())
+        middlewares.use('/inside', (req, res) => res.writeHead(302, { location: '/hello.txt' }).end())
+      } }] }`,
+      'public/hello.txt': 'public file',
+      'index.html': page(),
+      'src/main.js': `const outside = Object.keys(await (await fetch('/outside')).json()).length
+        const inside = await (await fetch('/inside')).text()
+        document.querySelector('#app').textContent = [outside > 1, inside].join(' | ')`,
+    })
+    await frame.getByText('true | public file').waitFor()
+  },
+
   async 'web workers, json and assets'({ start, build, frame }) {
     const check = (locator) =>
       locator.getByText('worker: 42 | json: 1 | asset: 200').waitFor()
@@ -475,5 +516,91 @@ document`,
       /closed/,
     )
     await host.frameLocator('#second').getByText('second').waitFor()
+  },
+
+  async 'demo page'({ page: host }) {
+    await host.goto(new URL('/demo/?template=vanilla-ts', host.url()).href)
+    const status = (text) =>
+      host.locator('#status').filter({ hasText: text }).waitFor()
+    // the locators see through the shadow roots, `innerText` does not
+    const line = (text) =>
+      host.locator('#code [data-line]').filter({ hasText: text }).first()
+    const file = (name) =>
+      host.locator(`#files [data-item-path="${name}"]`).first()
+    await status('Ready')
+
+    await line('Get started').getByText('Get started').first().click()
+    // the editor only knows the caret after `selectionchange`, ~10ms later
+    await host.waitForTimeout(100)
+    await host.keyboard.press('Home')
+    await host.keyboard.type('<b>Typed</b>')
+    await host.frameLocator('#preview').getByText('Typed').waitFor()
+
+    await host.click('#view-changes')
+    await host
+      .locator('#code [data-line-type="change-addition"]')
+      .filter({ hasText: 'Typed' })
+      .first()
+      .waitFor()
+
+    await file('package.json').click()
+    await host.getByText('No changes in package.json').waitFor()
+    await host.click('#view-code')
+    await line('"typescript"').waitFor()
+    await host.fill('#package', 'nanoid')
+    await host.click('#add button')
+    await status('Installed')
+    await line('"nanoid"').waitFor()
+
+    // edits survive opening another file
+    await file('src/main.ts').click()
+    await line('Typed').waitFor()
+    await host.click('#build')
+    await status('Built')
+
+    const background = () =>
+      host.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    await host.click('#theme-button')
+    await host.selectOption('#theme', 'dracula')
+    await until(
+      async () => (await background()) === 'rgb(40, 42, 54)',
+      'the theme',
+    )
+    // the arrow keys are enough, and Escape goes back
+    await host.focus('#theme')
+    await host.keyboard.press('ArrowDown')
+    assert.equal(await host.inputValue('#theme'), 'dracula-soft')
+    await host.keyboard.press('ArrowUp')
+    await host.keyboard.press('Enter')
+    await host.locator('#theme').waitFor({ state: 'hidden' })
+    await host.click('#theme-button')
+    await host.keyboard.press('ArrowUp')
+    await until(
+      async () => (await background()) !== 'rgb(40, 42, 54)',
+      'the previous theme',
+    )
+    await host.keyboard.press('Escape')
+    await until(
+      async () => (await background()) === 'rgb(40, 42, 54)',
+      'the original theme',
+    )
+    await host.locator('#theme').waitFor({ state: 'hidden' })
+    // the open editor is still the same one
+    await line('Typed').getByText('Typed').first().click()
+    await host.waitForTimeout(100)
+    await host.keyboard.type('Again')
+    await line('Again').waitFor()
+    await host.click('#theme-button')
+    await host.selectOption('#theme', 'github-light')
+    await host.press('#theme', 'Enter')
+    await until(
+      async () => (await background()) === 'rgb(255, 255, 255)',
+      'the theme',
+    )
+    await line('Again').waitFor()
+    await host.reload()
+    await status('Ready')
+    assert.equal(await host.inputValue('#theme'), 'github-light')
+    assert.equal(await background(), 'rgb(255, 255, 255)')
   },
 }

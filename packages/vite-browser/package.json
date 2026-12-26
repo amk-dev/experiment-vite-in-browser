@@ -32,6 +32,9 @@
   },
   "devDependencies": {
     "@noble/hashes": "^2.0.1",
+    "@pierre/diffs": "^1.7.3",
+    "@pierre/highlights": "^0.7.0",
+    "@pierre/trees": "^1.5.0",
     "@rolldown/browser": "~1.6.0",
     "@tailwindcss/oxide-wasm32-wasi": "^4.3.5",
     "buffer": "^6.0.3",

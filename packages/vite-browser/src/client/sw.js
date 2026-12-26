@@ -88,6 +88,25 @@ async function forward({ request }, base, url) {
       },
     )
   }
+  // A redirect to `/file` stays in the preview, like every other request for
+  // such a path. With a full address it leads to the site around the preview,
+  // where the browser cannot go by itself: it would ask this service worker.
+  const { location: target } = response.headers
+  if (
+    response.status >= 300 &&
+    response.status < 400 &&
+    request.mode !== 'navigate' &&
+    target?.startsWith(`${location.origin}/`) &&
+    !getBase(target)
+  ) {
+    return fetch(target, {
+      method: request.method,
+      // with the range that videos ask for
+      headers: request.headers,
+      body,
+      signal: request.signal,
+    })
+  }
   delete response.headers['content-length']
   return new Response(response.body.length ? response.body : null, {
     status: response.status,

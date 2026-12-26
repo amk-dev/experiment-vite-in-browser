@@ -78,7 +78,7 @@ If your page is itself served by Vite, set `server.headers` and `preview.headers
 | `mode`, `env`                |                  | Vite's mode, and environment variables for the config                                                      |
 | `onLog`, `onInstallProgress` |                  | Callbacks                                                                                                  |
 
-The result has `url`, `fs` (`readFile`, `writeFile`, `rm`, `rename`, `exists`, `readdir`), `install()`, `build()`, `restart()` and `close()`. The types describe them.
+The result has `url`, `fs` (`readFile`, `writeFile`, `rm`, `rename`, `exists`, `stat`, `mkdir`, `readdir`), `install()`, `build()`, `restart()` and `close()`. The types describe them.
 
 Files live in memory. To keep a project, save what you write, for example to IndexedDB. Downloaded packages are cached by the browser, and a `package-lock.json` in `files` is respected.
 

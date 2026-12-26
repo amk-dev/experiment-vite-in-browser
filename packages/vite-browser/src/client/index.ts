@@ -39,6 +39,12 @@ export interface BuildOptions {
   mode?: string
 }
 
+export interface FileStat {
+  isDirectory: boolean
+  size: number
+  mtimeMs: number
+}
+
 export interface BrowserServer {
   /** Address of the running app, to be used as the `src` of an iframe on this page. */
   readonly url: string
@@ -51,6 +57,10 @@ export interface BrowserServer {
     rm(path: string): Promise<void>
     rename(from: string, to: string): Promise<void>
     exists(path: string): Promise<boolean>
+    /** Fails with the code `ENOENT` when there is nothing at the path. */
+    stat(path: string): Promise<FileStat>
+    /** Creates missing parents as well. */
+    mkdir(path: string): Promise<void>
     readdir(path: string): Promise<{ name: string; isDirectory: boolean }[]>
   }
   /**
@@ -228,6 +238,8 @@ export async function createBrowserServer(
       rm: (path) => server.call('rm', path),
       rename: (from, to) => server.call('rename', from, to),
       exists: (path) => server.call('exists', path),
+      stat: (path) => server.call('stat', path),
+      mkdir: (path) => server.call('mkdir', path),
       readdir: (path) => server.call('readdir', path),
     },
     install: (packages, { dev = false } = {}) =>

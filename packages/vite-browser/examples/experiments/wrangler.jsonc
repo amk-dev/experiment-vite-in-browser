@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "antidraw-experiments",
+  "main": "relay/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    // for the headers that Vite needs
+    "run_worker_first": true,
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "TABS", "class_name": "Tab" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tab"] }],
+  // More specific than the *.antidraw.app/* of the published sites, so it wins.
+  // No site may be called "experiments".
+  "routes": [
+    { "pattern": "experiments.antidraw.app/*", "zone_name": "antidraw.app" },
+  ],
+}

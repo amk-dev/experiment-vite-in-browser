@@ -492,9 +492,35 @@ function demoPlugin(): Plugin {
   }
 }
 
-/** The licenses of everything that ends up in `dist`. */
-const bundledPackages = new Map<string, string>()
-function licensePlugin(): Plugin {
+/**
+ * `@pierre/diffs` loads Shiki and its hundreds of languages on demand, but the
+ * demo uses `@pierre/highlights` instead.
+ */
+function withoutShikiPlugin(): Plugin {
+  return {
+    name: 'vite-browser:without-shiki',
+    resolveId: {
+      order: 'pre',
+      handler(id) {
+        if (
+          /^shiki(?:\/|$)/.test(id) ||
+          id === '@pierre/theming/themes' ||
+          id === './backends/shiki.js'
+        )
+          return '\0without-shiki'
+      },
+    },
+    load: {
+      filter: { id: /^\0without-shiki$/ },
+      handler: () =>
+        `throw new Error('The demo is bundled without Shiki'); export {}`,
+    },
+  }
+}
+
+/** The licenses of everything that ends up in the output directory. */
+function licensePlugin(assetDirs: string[] = []): Plugin {
+  const bundledPackages = new Map<string, string>()
   const collect = (file: string) => {
     for (
       let dir = path.dirname(file);
@@ -534,8 +560,7 @@ function licensePlugin(): Plugin {
           for (const id of output.moduleIds)
             if (path.isAbsolute(id)) collect(id)
       }
-      for (const dir of [rolldownDist, lightningcssDir, oxideDir])
-        collect(path.join(dir, 'index.js'))
+      for (const dir of assetDirs) collect(path.join(dir, 'index.js'))
       const texts = [...bundledPackages]
         .sort(([a], [b]) => (a < b ? -1 : 1))
         .map(([, text]) => text)
@@ -581,7 +606,12 @@ const worker = defineConfig({
     chunkFileNames: 'chunks/[name]-[hash].js',
     minify: 'dce-only',
   },
-  plugins: [browserPlugin(), patchPlugin(), assetsPlugin(), licensePlugin()],
+  plugins: [
+    browserPlugin(),
+    patchPlugin(),
+    assetsPlugin(),
+    licensePlugin([rolldownDist, lightningcssDir, oxideDir]),
+  ],
 })
 
 const thread = (name: string, input: string) =>
@@ -612,9 +642,11 @@ const demo = defineConfig({
   output: {
     dir: 'dist/demo',
     entryFileNames: '[name].js',
+    chunkFileNames: 'chunks/[name]-[hash].js',
+    minify: true,
     paths: { '@antidrawhq/vite-browser': '../index.js' },
   },
-  plugins: [demoPlugin()],
+  plugins: [withoutShikiPlugin(), demoPlugin(), licensePlugin()],
 })
 
 const types = defineConfig({
